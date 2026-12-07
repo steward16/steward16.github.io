@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.steward-snow-particle):not(.steward-firework-burst):not(.steward-ember-rise):not(.steward-float-subtle),
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes stewardSnowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 18px), 108vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes stewardFireworkBurst {
+  0%, 100% {
+    transform: scale(0.25) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(0.92) rotate(12deg);
+    opacity: 0.95;
+  }
+  52% {
+    transform: scale(1.22) rotate(24deg);
+    opacity: 0.65;
+  }
+  75% {
+    transform: scale(1.35) rotate(32deg);
+    opacity: 0;
+  }
+}
+
+@keyframes stewardEmberRise {
+  0% {
+    transform: translate3d(0, 12vh, 0) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, -14px), -95vh, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes stewardFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.steward-snow-particle {
+  animation: stewardSnowfall var(--snow-duration, 12s) linear var(--snow-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.steward-firework-burst {
+  animation: stewardFireworkBurst var(--fw-duration, 4.2s) cubic-bezier(0.16, 1, 0.3, 1) var(--fw-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.steward-ember-rise {
+  animation: stewardEmberRise var(--snow-duration, 9s) ease-out var(--snow-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.steward-float-subtle {
+  animation: stewardFloat 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+

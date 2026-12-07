@@ -1,0 +1,596 @@
+{
+  "entities": {
+    "SuperAdmin": {
+      "title": "SuperAdmin",
+      "description": "Platform Super Admin authorization document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 120 },
+        "grantedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "email", "name"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and multi-tenant role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "school_admin", "principal", "teacher", "student", "parent", "accountant", "staff"]
+        },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["active", "inactive", "pending"] },
+        "phone": { "type": "string", "maxLength": 40 },
+        "linkedStudentId": { "type": "string", "maxLength": 128 },
+        "inviteId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "email", "displayName", "role", "status"]
+    },
+    "School": {
+      "title": "School",
+      "description": "Independent tenant school workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 250 },
+        "city": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 80 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "inactive", "suspended", "pending"] },
+        "logoUrl": { "type": "string", "maxLength": 200000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "slug", "ownerUid", "status"]
+    },
+    "SchoolInvite": {
+      "title": "SchoolInvite",
+      "description": "School-issued invitation for staff, teachers, students, or parents.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 200 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["school_admin", "principal", "teacher", "student", "parent", "accountant", "staff"] },
+        "linkedStudentId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "claimed", "revoked"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "schoolId", "email", "role", "status"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "Class and section within a school.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 40 },
+        "academicYear": { "type": "string", "maxLength": 32 },
+        "room": { "type": "string", "maxLength": 40 },
+        "capacity": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "schoolId", "name", "section"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic subject assigned to a class and teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "code": { "type": "string", "maxLength": 30 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "fullMarks": { "type": "number" },
+        "passMarks": { "type": "number" }
+      },
+      "required": ["id", "schoolId", "name", "code"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled student profile scoped to a school.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "studentCode": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 140 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "className": { "type": "string", "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 40 },
+        "rollNumber": { "type": "string", "maxLength": 32 },
+        "guardianName": { "type": "string", "maxLength": 140 },
+        "guardianPhone": { "type": "string", "maxLength": 40 },
+        "guardianEmail": { "type": "string", "maxLength": 200 },
+        "emergencyContact": { "type": "string", "maxLength": 80 },
+        "admissionDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "inactive", "graduated"] },
+        "photoUrl": { "type": "string", "maxLength": 200000 }
+      },
+      "required": ["id", "schoolId", "studentCode", "fullName", "classId", "status"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Teacher, principal, accountant, or support staff record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "employeeCode": { "type": "string", "maxLength": 40 },
+        "staffType": { "type": "string", "enum": ["teacher", "principal", "accountant", "staff"] },
+        "fullName": { "type": "string", "maxLength": 140 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "subjectsSummary": { "type": "string", "maxLength": 240 },
+        "classesSummary": { "type": "string", "maxLength": 240 },
+        "scheduleSummary": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      },
+      "required": ["id", "schoolId", "employeeCode", "staffType", "fullName", "status"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance record with deterministic ID to avoid duplicates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["student", "teacher"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetName": { "type": "string", "maxLength": 140 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["present", "absent", "late"] },
+        "markedByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "schoolId", "targetType", "targetId", "date", "status"]
+    },
+    "Examination": {
+      "title": "Examination",
+      "description": "School examination schedule and publishing control.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "className": { "type": "string", "maxLength": 80 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "endDate": { "type": "string", "maxLength": 32 },
+        "published": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["scheduled", "ongoing", "completed"] }
+      },
+      "required": ["id", "schoolId", "title", "classId", "published"]
+    },
+    "ExamMark": {
+      "title": "ExamMark",
+      "description": "Student marks and report card calculation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "examId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 140 },
+        "totalObtained": { "type": "number" },
+        "totalMax": { "type": "number" },
+        "percentage": { "type": "number" },
+        "grade": { "type": "string", "maxLength": 16 },
+        "published": { "type": "boolean" }
+      },
+      "required": ["id", "schoolId", "examId", "studentId", "published"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Teacher-assigned homework and deadline.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "teacherUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "schoolId", "title", "classId", "dueDate"]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student homework submission and teacher review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "homeworkId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["submitted", "reviewed", "completed"] },
+        "feedback": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "schoolId", "homeworkId", "studentUid", "status"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Class and teacher weekly schedule slot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "dayOfWeek": { "type": "string", "maxLength": 20 },
+        "periodNumber": { "type": "number" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "room": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "schoolId", "classId", "dayOfWeek", "periodNumber", "subjectName"]
+    },
+    "FeeStructure": {
+      "title": "FeeStructure",
+      "description": "Configurable school fee breakdown.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "admissionFee": { "type": "number" },
+        "tuitionFee": { "type": "number" },
+        "examFee": { "type": "number" },
+        "transportFee": { "type": "number" },
+        "otherFee": { "type": "number" }
+      },
+      "required": ["id", "schoolId", "title"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Student fee invoice.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["unpaid", "partial", "paid", "overdue"] }
+      },
+      "required": ["id", "schoolId", "invoiceNumber", "studentId", "totalAmount", "status"]
+    },
+    "SchoolPayment": {
+      "title": "SchoolPayment",
+      "description": "Parent-to-school fee payment (never mixed with Steward subscriptions).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["esewa", "khalti", "card", "bank_transfer", "manual_qr", "cash"] },
+        "transactionRef": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending_verification", "verified", "rejected"] }
+      },
+      "required": ["id", "schoolId", "invoiceId", "amount", "method", "status"]
+    },
+    "SchoolPaymentSettings": {
+      "title": "SchoolPaymentSettings",
+      "description": "Per-school merchant/payment account settings for school fee collection.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "esewaEnabled": { "type": "boolean" },
+        "khaltiEnabled": { "type": "boolean" },
+        "cardEnabled": { "type": "boolean" },
+        "bankTransferEnabled": { "type": "boolean" },
+        "manualQrEnabled": { "type": "boolean" }
+      },
+      "required": ["schoolId"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Steward platform subscription tier configured by VisionLance Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9_-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "monthlyPriceNpr": { "type": "number" },
+        "annualPriceNpr": { "type": "number" },
+        "maxStudents": { "type": "number" },
+        "maxTeachers": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "code", "name", "monthlyPriceNpr", "annualPriceNpr", "active"]
+    },
+    "SchoolSubscription": {
+      "title": "SchoolSubscription",
+      "description": "Active or pending Steward subscription status for a school.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planCode": { "type": "string", "maxLength": 40 },
+        "planName": { "type": "string", "maxLength": 80 },
+        "billingCycle": { "type": "string", "enum": ["monthly", "annual", "trial"] },
+        "status": { "type": "string", "enum": ["trial", "active", "pending_payment", "expired", "suspended", "cancelled"] },
+        "startDate": { "type": "string", "maxLength": 64 },
+        "expiresAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["schoolId", "planId", "planCode", "status"]
+    },
+    "SubscriptionOrder": {
+      "title": "SubscriptionOrder",
+      "description": "Pending subscription order created when a school selects a plan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "amountNpr": { "type": "number" },
+        "baseAmountNpr": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "festivalId": { "type": "string", "maxLength": 40 },
+        "festivalName": { "type": "string", "maxLength": 80 },
+        "paymentMethod": { "type": "string", "enum": ["esewa_manual_qr", "card_gateway"] },
+        "status": { "type": "string", "enum": ["pending", "pending_verification", "paid", "rejected", "failed", "cancelled"] },
+        "createdByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "schoolId", "planId", "amountNpr", "paymentMethod", "status", "createdByUid"]
+    },
+    "SubscriptionPayment": {
+      "title": "SubscriptionPayment",
+      "description": "Steward subscription payment submission and Super Admin verification record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "maxLength": 80 },
+        "amountNpr": { "type": "number" },
+        "expectedAmountNpr": { "type": "number" },
+        "submittedAmountNpr": { "type": "number" },
+        "baseAmountNpr": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "festivalId": { "type": "string", "maxLength": 40 },
+        "festivalName": { "type": "string", "maxLength": 80 },
+        "method": { "type": "string", "enum": ["esewa_manual_qr", "card_gateway"] },
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "normalizedTransactionId": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending_verification", "approved", "rejected", "failed"] },
+        "submittedByUid": { "type": "string", "maxLength": 128 },
+        "esewaReceiptConfirmed": { "type": "boolean" },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "reviewedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "schoolId", "orderId", "amountNpr", "method", "transactionId", "status", "submittedByUid"]
+    },
+    "UsedTransactionId": {
+      "title": "UsedTransactionId",
+      "description": "Idempotency lock preventing duplicate approval of subscription transaction IDs.",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "paymentId": { "type": "string", "maxLength": 128 },
+        "approvedByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["transactionId", "paymentId", "approvedByUid"]
+    },
+    "PendingTransactionId": {
+      "title": "PendingTransactionId",
+      "description": "Global normalized transaction ID lock preventing duplicate pending eSewa submissions across schools.",
+      "type": "object",
+      "properties": {
+        "normalizedTransactionId": { "type": "string", "maxLength": 120 },
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "paymentId": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "submittedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["normalizedTransactionId", "transactionId", "paymentId", "schoolId", "submittedByUid"]
+    },
+    "FestivalConfig": {
+      "title": "FestivalConfig",
+      "description": "Dynamic seasonal festival UI theme and NPR subscription discount settings managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "mode": { "type": "string", "enum": ["auto", "manual", "off"] },
+        "preset": { "type": "string", "enum": ["auto", "none", "new_year", "nepali_new_year", "christmas", "dashain", "tihar", "eid", "holi", "custom"] },
+        "customName": { "type": "string", "maxLength": 80 },
+        "customGreeting": { "type": "string", "maxLength": 160 },
+        "customBadge": { "type": "string", "maxLength": 60 },
+        "discountPercent": { "type": "number" },
+        "bannerEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "mode", "preset", "discountPercent", "bannerEnabled"]
+    },
+    "StewardPaymentProviderConfig": {
+      "title": "StewardPaymentProviderConfig",
+      "description": "Non-secret Steward subscription payment settings (eSewa manual QR + Card gateway status).",
+      "type": "object",
+      "properties": {
+        "esewaQrEnabled": { "type": "boolean" },
+        "esewaAccountName": { "type": "string", "maxLength": 140 },
+        "esewaInstructions": { "type": "string", "maxLength": 1000 },
+        "esewaQrImageDataUrl": { "type": "string", "maxLength": 450000 },
+        "cardGatewayEnabled": { "type": "boolean" },
+        "cardGatewayName": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["esewaQrEnabled", "cardGatewayEnabled"]
+    },
+    "SchoolWebsite": {
+      "title": "SchoolWebsite",
+      "description": "School website builder configuration and public content.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "maxLength": 80 },
+        "published": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "template": { "type": "string", "enum": ["himalayan_crest", "modern_academy", "classic_heritage"] },
+        "customSections": { "type": "array" },
+        "hiddenPages": { "type": "array" }
+      },
+      "required": ["schoolId", "slug", "published", "schoolName"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "School announcement and notice.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 180 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "category": { "type": "string", "enum": ["announcement", "exam", "holiday", "event", "fee"] }
+      },
+      "required": ["id", "schoolId", "title", "body", "category"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app user notification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "read": { "type": "boolean" }
+      },
+      "required": ["id", "schoolId", "recipientUid", "title", "message", "read"]
+    },
+    "PlatformNotification": {
+      "title": "PlatformNotification",
+      "description": "Official platform-wide announcement transferred exclusively by Steward Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["announcement", "update", "maintenance", "alert"] },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "message", "category", "senderUid", "senderName", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "School-to-VisionLance support request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 180 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] }
+      },
+      "required": ["id", "schoolId", "createdByUid", "subject", "status"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Message inside a support ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ticketId": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "body": { "type": "string", "maxLength": 3000 }
+      },
+      "required": ["id", "ticketId", "schoolId", "senderUid", "body"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security and platform action log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 120 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["id", "actorUid", "action"]
+    },
+    "SuperAdminSecurity": {
+      "title": "SuperAdminSecurity",
+      "description": "Salted PBKDF2 hash configuration for VisionLance Super Admin portal verification.",
+      "type": "object",
+      "properties": {
+        "saltHex": { "type": "string", "maxLength": 128 },
+        "hashHex": { "type": "string", "maxLength": 256 },
+        "iterations": { "type": "number" },
+        "algorithm": { "type": "string", "maxLength": 32 },
+        "allowedEmail": { "type": "string", "maxLength": 200 },
+        "configuredByUid": { "type": "string", "maxLength": 128 },
+        "configuredByEmail": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["saltHex", "hashHex", "iterations", "algorithm", "allowedEmail", "configuredByUid", "configuredByEmail", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/superAdmins/{uid}": { "schema": { "$ref": "#/entities/SuperAdmin" }, "description": "Platform Super Admin directory." },
+    "/superAdminSecurity/{docId}": { "schema": { "$ref": "#/entities/SuperAdminSecurity" }, "description": "Salted PBKDF2-SHA256 super password verification config." },
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profiles and RBAC assignments." },
+    "/schools/{schoolId}": { "schema": { "$ref": "#/entities/School" }, "description": "Independent tenant school workspaces." },
+    "/schoolInvites/{inviteId}": { "schema": { "$ref": "#/entities/SchoolInvite" }, "description": "Invitations for joining a school role." },
+    "/classes/{classId}": { "schema": { "$ref": "#/entities/SchoolClass" }, "description": "School classes and sections." },
+    "/subjects/{subjectId}": { "schema": { "$ref": "#/entities/Subject" }, "description": "School subjects." },
+    "/students/{studentId}": { "schema": { "$ref": "#/entities/Student" }, "description": "Enrolled student records." },
+    "/teachers/{teacherId}": { "schema": { "$ref": "#/entities/StaffMember" }, "description": "Teachers, principals, accountants, and staff records." },
+    "/attendance/{attendanceId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Daily student and teacher attendance." },
+    "/examinations/{examId}": { "schema": { "$ref": "#/entities/Examination" }, "description": "School examinations." },
+    "/marks/{markId}": { "schema": { "$ref": "#/entities/ExamMark" }, "description": "Exam marks and report card calculations." },
+    "/homework/{homeworkId}": { "schema": { "$ref": "#/entities/Homework" }, "description": "Homework assignments." },
+    "/assignments/{submissionId}": { "schema": { "$ref": "#/entities/AssignmentSubmission" }, "description": "Student assignment submissions." },
+    "/timetables/{timetableId}": { "schema": { "$ref": "#/entities/TimetableSlot" }, "description": "Class and teacher weekly timetables." },
+    "/feeStructures/{feeStructureId}": { "schema": { "$ref": "#/entities/FeeStructure" }, "description": "School fee structures." },
+    "/invoices/{invoiceId}": { "schema": { "$ref": "#/entities/Invoice" }, "description": "Student fee invoices." },
+    "/schoolPayments/{paymentId}": { "schema": { "$ref": "#/entities/SchoolPayment" }, "description": "Parent-to-school fee payments." },
+    "/schoolPaymentSettings/{schoolId}": { "schema": { "$ref": "#/entities/SchoolPaymentSettings" }, "description": "Per-school payment account settings." },
+    "/subscriptionPlans/{planId}": { "schema": { "$ref": "#/entities/SubscriptionPlan" }, "description": "Steward SaaS subscription tiers." },
+    "/subscriptions/{schoolId}": { "schema": { "$ref": "#/entities/SchoolSubscription" }, "description": "Per-school Steward subscription records." },
+    "/subscriptionOrders/{orderId}": { "schema": { "$ref": "#/entities/SubscriptionOrder" }, "description": "Pending subscription payment orders." },
+    "/subscriptionPayments/{paymentId}": { "schema": { "$ref": "#/entities/SubscriptionPayment" }, "description": "Subscription payments and manual QR verification records." },
+    "/usedTransactionIds/{txId}": { "schema": { "$ref": "#/entities/UsedTransactionId" }, "description": "Approved subscription transaction ID uniqueness registry." },
+    "/pendingTransactionIds/{txId}": { "schema": { "$ref": "#/entities/PendingTransactionId" }, "description": "Pending global normalized transaction ID lock." },
+    "/platformConfig/{docId}": { "schema": { "$ref": "#/entities/FestivalConfig" }, "description": "Platform seasonal festival theme and discount configuration." },
+    "/paymentProviders/{providerId}": { "schema": { "$ref": "#/entities/StewardPaymentProviderConfig" }, "description": "Super Admin payment settings for eSewa manual QR and card gateway." },
+    "/websites/{schoolId}": { "schema": { "$ref": "#/entities/SchoolWebsite" }, "description": "School website builder content and publishing config." },
+    "/notices/{noticeId}": { "schema": { "$ref": "#/entities/Notice" }, "description": "School notices and announcements." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "In-app notifications." },
+    "/platformNotifications/{notificationId}": { "schema": { "$ref": "#/entities/PlatformNotification" }, "description": "Steward Super Admin broadcast notifications." },
+    "/supportTickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Customer support tickets." },
+    "/supportMessages/{messageId}": { "schema": { "$ref": "#/entities/SupportMessage" }, "description": "Customer support ticket messages." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable security and platform audit logs." }
+  }
+}

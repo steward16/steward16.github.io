@@ -1,0 +1,6 @@
+{
+  "name": "Steward by VisionLance",
+  "description": "Multi-school SaaS platform for school operations, parent communication, fees, examinations, subscriptions, and school website building.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
